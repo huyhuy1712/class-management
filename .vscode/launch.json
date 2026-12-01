@@ -6,7 +6,6 @@
             "name": "Run Backend",
             "request": "launch",
             "mainClass": "com.classmanagement.backend.BackendApplication",
-            "projectName": "backend",
             "cwd": "${workspaceFolder}/backend",
             "envFile": "${workspaceFolder}/backend/.env",
             "env": {
