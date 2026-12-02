@@ -13,6 +13,7 @@ export default function useAdminUserManagement() {
   const [keyword, setKeyword] = useState('')
   const [roleFilter, setRoleFilter] = useState('ALL')
   const [statusFilter, setStatusFilter] = useState('ALL')
+  const [vipFilter, setVipFilter] = useState('ALL')
   const [modalMode, setModalMode] = useState(null)
   const [selectedUser, setSelectedUser] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
@@ -56,7 +57,10 @@ export default function useAdminUserManagement() {
       setSelectedVipUser(null)
       setToast({ type: 'success', message: 'Cấp VIP thành công.' })
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['adminUsers'] }),
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['adminUsers'] }),
+      queryClient.invalidateQueries({ queryKey: ['adminAudit'] }),
+    ]),
   })
   const removeVipMutation = useMutation({
     mutationFn: adminService.removeVip,
@@ -81,7 +85,10 @@ export default function useAdminUserManagement() {
       setSelectedVipUser(null)
       setToast({ type: 'success', message: 'Đã xóa VIP của tài khoản.' })
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['adminUsers'] }),
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['adminUsers'] }),
+      queryClient.invalidateQueries({ queryKey: ['adminAudit'] }),
+    ]),
   })
 
   useEffect(() => {
@@ -95,6 +102,7 @@ export default function useAdminUserManagement() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['adminUsers'] }),
       queryClient.invalidateQueries({ queryKey: ['adminDashboard'] }),
+      queryClient.invalidateQueries({ queryKey: ['adminAudit'] }),
     ])
   }
 
@@ -142,6 +150,7 @@ export default function useAdminUserManagement() {
   const impersonationMutation = useMutation({
     mutationFn: adminService.startImpersonation,
     onSuccess: (targetUser) => {
+      queryClient.invalidateQueries({ queryKey: ['adminAudit'] })
       startImpersonation(targetUser)
       navigate(targetUser.role === 'TEACHER' ? '/teacher' : '/student', { replace: true })
     },
@@ -156,8 +165,8 @@ export default function useAdminUserManagement() {
   })
 
   const filteredUsers = useMemo(
-    () => filterUsers(users, keyword, roleFilter, statusFilter),
-    [users, keyword, roleFilter, statusFilter],
+    () => filterUsers(users, keyword, roleFilter, statusFilter, vipFilter),
+    [users, keyword, roleFilter, statusFilter, vipFilter],
   )
   const studentCount = users.filter((user) => user.role === 'STUDENT').length
   const teacherCount = users.filter((user) => user.role === 'TEACHER').length
@@ -295,6 +304,8 @@ export default function useAdminUserManagement() {
     toast,
     users,
     setToast,
+    vipFilter,
+    setVipFilter,
   }
 }
 

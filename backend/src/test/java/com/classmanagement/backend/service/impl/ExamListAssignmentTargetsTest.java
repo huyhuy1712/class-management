@@ -35,9 +35,9 @@ class ExamListAssignmentTargetsTest {
                         item -> item.id(),
                         item -> item.assignedTo()));
 
-        assertEquals(List.of("Tất cả"), result.get(1L));
-        assertEquals(List.of("Lớp 12A", "Lớp 12B"), result.get(2L));
-        assertEquals(List.of("Nguyễn An", "Trần Bình"), result.get(3L));
+        assertEquals(List.of("Tất cả lớp"), result.get(1L));
+        assertEquals(List.of("Lớp: Lớp 12A", "Lớp: Lớp 12B"), result.get(2L));
+        assertEquals(List.of("Học sinh: Nguyễn An", "Học sinh: Trần Bình"), result.get(3L));
     }
 
     private ExamServiceImpl service() {
@@ -48,7 +48,8 @@ class ExamListAssignmentTargetsTest {
                 repository(ExamAssignmentClassRepository.class),
                 repository(ExamAttemptRepository.class),
                 null,
-                new ExamAttemptDataRepository(null));
+                new ExamAttemptDataRepository(null),
+                null);
     }
 
     private <T> T repository(Class<T> type) {

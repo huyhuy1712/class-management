@@ -9,10 +9,29 @@ const adminService = {
     return response.data
   },
 
+  getFinancialStats: async ({ fromMonth, toMonth }, options = {}) => {
+    const response = await api.get('/admin/financial-stats', {
+      ...options,
+      params: { fromMonth, toMonth },
+    })
+    if (!response.data || !Array.isArray(response.data.months)) {
+      throw new Error('Invalid admin financial statistics response')
+    }
+    return response.data
+  },
+
   getActivity: async (params, options = {}) => {
     const response = await api.get('/admin/activity', { ...options, params })
     if (!response.data || !Array.isArray(response.data.items)) {
       throw new Error('Invalid admin activity response')
+    }
+    return response.data
+  },
+
+  getAdminAudit: async (params, options = {}) => {
+    const response = await api.get('/admin/audit-logs', { ...options, params })
+    if (!response.data || !Array.isArray(response.data.items)) {
+      throw new Error('Invalid admin audit response')
     }
     return response.data
   },

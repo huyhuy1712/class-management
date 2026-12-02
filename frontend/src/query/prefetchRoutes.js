@@ -1,3 +1,5 @@
+import { getDefaultFinancialRange } from '../pages/admin/financial/financialStatsHelpers'
+
 export function routeQueries(path, userId, date) {
   const [pathname, search = ''] = path.split('?')
   const attemptReview = /^\/teacher\/exams\/[^/]+\/assignments\/[^/]+\/attempts\/([^/]+)$/.exec(pathname)
@@ -23,6 +25,10 @@ export function routeQueries(path, userId, date) {
   if (pathname === '/teacher/billing') {
     const orderId = new URLSearchParams(search).get('orderId')
     return [['billing', []], ['billingMissions', []], ['billingInvoices', []], ...(orderId ? [['billingOrder', [orderId]]] : [])]
+  }
+  if (pathname === '/admin/finance') {
+    const { fromMonth, toMonth } = getDefaultFinancialRange(new Date(`${date}T00:00:00`))
+    return [['adminFinancialStats', [fromMonth, toMonth]]]
   }
   const gradebook = /^\/teacher\/classes\/([^/]+)\/grades$/.exec(pathname)
   if (gradebook) return [['classGradebook', [gradebook[1], 0, '', '']], ['subjects', []]]

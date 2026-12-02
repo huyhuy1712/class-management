@@ -6,6 +6,7 @@ import com.classmanagement.backend.dto.billing.VnpayIpnResponse;
 import com.classmanagement.backend.dto.billing.RedeemVipRequest;
 import com.classmanagement.backend.dto.billing.CreateBillingOrderRequest;
 import com.classmanagement.backend.dto.billing.BillingInvoiceResponse;
+import com.classmanagement.backend.dto.billing.AdminFinancialStatsResponse;
 import com.classmanagement.backend.entity.User;
 import com.classmanagement.backend.entity.billing.BillingOrder;
 import com.classmanagement.backend.entity.billing.TeacherPointLedgerEntry;
@@ -37,9 +38,16 @@ import com.classmanagement.backend.repository.billing.BillingInvoiceItemReposito
 import com.classmanagement.backend.repository.billing.TeacherPointLedgerRepository;
 import com.classmanagement.backend.repository.billing.TeacherPointWalletRepository;
 import com.classmanagement.backend.repository.billing.TeacherVipSubscriptionRepository;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import com.classmanagement.backend.service.TeacherActivityService;
 import java.text.Normalizer;
+import java.text.NumberFormat;
+import java.time.OffsetDateTime;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -56,6 +64,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class BillingService {
+    private static final ZoneId BILLING_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
     private final UserRepository users;
     private final BillingOrderRepository orders;
     private final BillingInvoiceRepository invoices;
@@ -73,6 +83,7 @@ public class BillingService {
     private final JdbcTemplate jdbc;
     private final BillingProductCatalog catalog;
     private final VnpayPaymentClient vnpay;
+    private final TeacherActivityService activityService;
     private final TransactionTemplate transactions;
 
     public BillingService(
@@ -93,6 +104,7 @@ public class BillingService {
             JdbcTemplate jdbc,
             BillingProductCatalog catalog,
             VnpayPaymentClient vnpay,
+            TeacherActivityService activityService,
             PlatformTransactionManager transactionManager) {
         this.users = users;
         this.orders = orders;
@@ -111,6 +123,7 @@ public class BillingService {
         this.jdbc = jdbc;
         this.catalog = catalog;
         this.vnpay = vnpay;
+        this.activityService = activityService;
         this.transactions = new TransactionTemplate(transactionManager);
     }
 
@@ -163,6 +176,14 @@ public class BillingService {
             missionClaims.saveAndFlush(claim);
             saveLedger(teacher.getId(), "mission:" + teacher.getId() + ":" + mission.getCode(), TeacherPointLedgerEntry.Type.CREDIT,
                     mission.getRewardPoints(), "MISSION_REWARD:" + mission.getCode(), null, balanceAfter);
+            activityService.record(
+                    teacher.getId(),
+                    "CLAIM",
+                    "MISSION",
+                    null,
+                    null,
+                    "Nhận thưởng nhiệm vụ: " + mission.getName() + " · "
+                            + mission.getRewardPoints() + " Point");
 
             return new BillingMissionResponse(
                     mission.getCode(), mission.getName(), mission.getDescription(), mission.getRewardPoints(),
@@ -233,6 +254,95 @@ public class BillingService {
         return missions.findAllByOrderBySortOrderAscIdAsc().stream()
                 .map(MissionAdminResponse::from)
                 .toList();
+    }
+
+    public AdminFinancialStatsResponse adminFinancialStats(String fromMonthValue, String toMonthValue) {
+        YearMonth fromMonth = parseFinancialMonth(fromMonthValue);
+        YearMonth toMonth = parseFinancialMonth(toMonthValue);
+        YearMonth currentMonth = YearMonth.now(BILLING_ZONE);
+
+        if (fromMonth.isAfter(toMonth)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tháng bắt đầu phải trước hoặc bằng tháng kết thúc.");
+        }
+        if (fromMonth.plusMonths(35).isBefore(toMonth)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Khoảng thống kê không được vượt quá 36 tháng.");
+        }
+        if (toMonth.isAfter(currentMonth)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể thống kê tháng trong tương lai.");
+        }
+
+        long activeVipAccounts = jdbc.queryForObject("""
+                select
+                    (select count(distinct teacher_id)
+                     from teacher_vip_subscriptions
+                     where expires_at > current_timestamp) as active_vip_accounts
+                """, (result, row) -> result.getLong("active_vip_accounts"));
+
+        OffsetDateTime from = fromMonth.atDay(1).atStartOfDay(BILLING_ZONE).toOffsetDateTime();
+        OffsetDateTime toExclusive = toMonth.plusMonths(1).atDay(1)
+                .atStartOfDay(BILLING_ZONE).toOffsetDateTime();
+        Map<YearMonth, MonthlyInvoiceTotals> monthlyTotals = new HashMap<>();
+        jdbc.query("""
+                select
+                    date_trunc('month', invoice.paid_at at time zone 'Asia/Ho_Chi_Minh')::date as billing_month,
+                    coalesce(sum(case when billing_order.product_type = 'VIP' then invoice.total_vnd else 0 end), 0) as vip_revenue_vnd,
+                    count(invoice.id) filter (where billing_order.product_type = 'VIP') as vip_invoice_count,
+                    count(distinct invoice.teacher_id) filter (where billing_order.product_type = 'VIP') as vip_buyer_count,
+                    coalesce(sum(case when billing_order.product_type = 'POINTS' then invoice.total_vnd else 0 end), 0) as points_revenue_vnd,
+                    count(invoice.id) filter (where billing_order.product_type = 'POINTS') as points_invoice_count
+                from billing_invoices invoice
+                join billing_orders billing_order on billing_order.id = invoice.billing_order_id
+                where invoice.status = 'ISSUED'
+                  and invoice.paid_at >= ?
+                  and invoice.paid_at < ?
+                  and billing_order.product_type in ('VIP', 'POINTS')
+                group by billing_month
+                order by billing_month
+                """, result -> {
+            YearMonth month = YearMonth.from(result.getDate("billing_month").toLocalDate());
+            monthlyTotals.put(month, new MonthlyInvoiceTotals(
+                    result.getLong("vip_revenue_vnd"),
+                    result.getLong("vip_invoice_count"),
+                    result.getLong("vip_buyer_count"),
+                    result.getLong("points_revenue_vnd"),
+                    result.getLong("points_invoice_count")));
+        }, from, toExclusive);
+
+        List<AdminFinancialStatsResponse.Month> months = new ArrayList<>();
+        for (YearMonth month = fromMonth; !month.isAfter(toMonth); month = month.plusMonths(1)) {
+            MonthlyInvoiceTotals totals = monthlyTotals.getOrDefault(month, MonthlyInvoiceTotals.EMPTY);
+            months.add(new AdminFinancialStatsResponse.Month(
+                    month.toString(),
+                    totals.vipRevenueVnd(),
+                    totals.vipInvoiceCount(),
+                    totals.vipBuyerCount(),
+                    totals.pointsRevenueVnd(),
+                    totals.pointsInvoiceCount()));
+        }
+
+        return new AdminFinancialStatsResponse(
+                fromMonth.toString(),
+                toMonth.toString(),
+                activeVipAccounts,
+                months);
+    }
+
+    private static YearMonth parseFinancialMonth(String value) {
+        try {
+            return YearMonth.parse(value);
+        } catch (DateTimeParseException | NullPointerException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Tháng phải có định dạng YYYY-MM.");
+        }
+    }
+
+    private record MonthlyInvoiceTotals(
+            long vipRevenueVnd,
+            long vipInvoiceCount,
+            long vipBuyerCount,
+            long pointsRevenueVnd,
+            long pointsInvoiceCount) {
+        private static final MonthlyInvoiceTotals EMPTY = new MonthlyInvoiceTotals(0, 0, 0, 0, 0);
     }
 
     public MissionAdminResponse createMission(MissionRequest request) {
@@ -413,6 +523,8 @@ public class BillingService {
             saveLedger(teacher.getId(), eventKey, TeacherPointLedgerEntry.Type.DEBIT,
                     product.pointsRequired(), reason, null, wallet.getPointsBalance());
             extendVip(teacher.getId(), product, null);
+            recordVipActivity(teacher.getId(), product, "REDEEM", "đổi "
+                    + product.pointsRequired() + " Point");
         });
         return overview(username);
     }
@@ -472,7 +584,11 @@ public class BillingService {
             if (order.getProductType() == BillingOrder.ProductType.POINTS) {
                 creditPoints(order);
             } else {
-                extendVip(order.getTeacherId(), catalog.require(order.getProductCode()), order.getId());
+                BillingProductCatalog.Product product = catalog.require(order.getProductCode());
+                extendVip(order.getTeacherId(), product, order.getId());
+                recordVipActivity(order.getTeacherId(), product, "PURCHASE", "thanh toán VNPay "
+                        + NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"))
+                                .format(order.getAmountVnd()) + " ₫");
             }
             createInvoice(order, transactionId);
             return VnpayIpnResponse.success();
@@ -582,6 +698,17 @@ public class BillingService {
         saveLedger(order.getTeacherId(), "payment:" + order.getId(),
                 TeacherPointLedgerEntry.Type.CREDIT, order.getPointsGranted(), "POINT_PURCHASE",
                 order.getId(), wallet.getPointsBalance());
+        BillingProductCatalog.Product product = catalog.require(order.getProductCode());
+        activityService.record(
+                order.getTeacherId(),
+                "PURCHASE",
+                "POINTS",
+                null,
+                null,
+                "Mua gói Point: " + product.name() + " · "
+                        + order.getPointsGranted() + " Point · "
+                        + NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"))
+                                .format(order.getAmountVnd()) + " ₫");
     }
 
     private void extendVip(Long teacherId, BillingProductCatalog.Product product, UUID orderId) {
@@ -603,6 +730,17 @@ public class BillingService {
         subscription.setLastOrderId(orderId);
         subscription.setUpdatedAt(currentTime);
         subscriptions.save(subscription);
+    }
+
+    private void recordVipActivity(
+            Long teacherId,
+            BillingProductCatalog.Product product,
+            String action,
+            String paymentDetails) {
+        String summary = (action.equals("REDEEM") ? "Đổi gói " : "Mua gói ")
+                + product.name() + " · " + product.deviceLimit() + " thiết bị · "
+                + product.durationMonths() + " tháng · " + paymentDetails;
+        activityService.record(teacherId, action, "VIP", null, null, summary);
     }
 
     private void saveLedger(

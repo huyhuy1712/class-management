@@ -9,6 +9,7 @@ export default function AdminHeader({ onMenuClick }) {
 
   const pageTitle = {
     "/admin/users": "Quản lý tài khoản",
+    "/admin/finance": "Thống kê tài chính",
     "/admin/subjects": "Quản lý môn học",
     "/admin/missions": "Quản lý nhiệm vụ",
   }[location.pathname] || "Tổng quan";

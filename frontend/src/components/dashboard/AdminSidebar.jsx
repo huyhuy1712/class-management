@@ -1,10 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { BookOpen, History, House, ListChecks,LogOut, Users } from "lucide-react";
+import { BookOpen, ChartColumnIncreasing, History, House, ListChecks, LogOut, Users } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { logout as logoutRequest } from "../../services/authService";
 import useAuthStore from "../../stores/authStore";
 import logo from "../../assets/logos/logo.png";
+import useRoutePrefetch from "../../query/useRoutePrefetch";
 
 const menuItems = [
   {
@@ -17,6 +18,12 @@ const menuItems = [
     path: "/admin/users",
     label: "Quản lý tài khoản",
     icon: Users,
+    end: false,
+  },
+  {
+    path: "/admin/finance",
+    label: "Thống kê tài chính",
+    icon: ChartColumnIncreasing,
     end: false,
   },
   {
@@ -41,6 +48,7 @@ const menuItems = [
 
 export default function AdminSidebar({ isOpen, onClose }) {
   const navigate = useNavigate();
+  const prefetch = useRoutePrefetch();
   const logout = useAuthStore((state) => state.logout);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const logoutMutation = useMutation({
@@ -93,6 +101,8 @@ export default function AdminSidebar({ isOpen, onClose }) {
                 to={item.path}
                 end={item.end}
                 onClick={onClose}
+                onMouseEnter={() => prefetch(item.path)}
+                onFocus={() => prefetch(item.path)}
                 className={({ isActive }) =>
                   `admin-sidebar__link ${isActive ? "active" : ""}`
                 }

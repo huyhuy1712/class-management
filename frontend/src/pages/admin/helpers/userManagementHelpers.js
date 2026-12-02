@@ -22,7 +22,7 @@ export function getRoleLabel(role) {
   return role
 }
 
-export function filterUsers(users, keyword, roleFilter, statusFilter) {
+export function filterUsers(users, keyword, roleFilter, statusFilter, vipFilter = 'ALL') {
   const normalizedKeyword = keyword.trim().toLowerCase()
 
   return users.filter((user) => {
@@ -30,7 +30,11 @@ export function filterUsers(users, keyword, roleFilter, statusFilter) {
       .some((value) => String(value ?? '').toLowerCase().includes(normalizedKeyword))
     const matchesRole = roleFilter === 'ALL' || user.role === roleFilter
     const matchesStatus = statusFilter === 'ALL' || user.status === statusFilter
+    const hasVip = user.role === 'TEACHER' && Boolean(user.vipTier)
+    const matchesVip = vipFilter === 'ALL'
+      || (vipFilter === 'VIP' && hasVip)
+      || (vipFilter === 'NO_VIP' && user.role === 'TEACHER' && !hasVip)
 
-    return matchesKeyword && matchesRole && matchesStatus
+    return matchesKeyword && matchesRole && matchesStatus && matchesVip
   })
 }
