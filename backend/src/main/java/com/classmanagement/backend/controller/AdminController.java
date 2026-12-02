@@ -4,11 +4,13 @@ import com.classmanagement.backend.dto.user.AdminDashboardResponse;
 import com.classmanagement.backend.dto.user.AdminUserRequest;
 import com.classmanagement.backend.dto.user.AdminVipRequest;
 import com.classmanagement.backend.dto.user.UserResponse;
+import com.classmanagement.backend.dto.billing.AdminFinancialStatsResponse;
 import com.classmanagement.backend.entity.User;
 import com.classmanagement.backend.entity.enums.UserRole;
 import com.classmanagement.backend.entity.enums.UserStatus;
 import com.classmanagement.backend.service.AdminActivityService;
 import com.classmanagement.backend.service.AdminUserService;
+import com.classmanagement.backend.service.billing.BillingService;
 import com.classmanagement.backend.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,6 +30,7 @@ public class AdminController {
     private final UserRepository userRepository;
     private final AdminUserService adminUserService;
     private final AdminActivityService adminActivityService;
+    private final BillingService billingService;
 
     @GetMapping("/dashboard")
     public ResponseEntity<AdminDashboardResponse> getDashboard() {
@@ -38,6 +41,13 @@ public class AdminController {
                 .pendingCount(userRepository.countByRoleNotAndStatus(UserRole.ADMIN, UserStatus.PENDING))
                 .bannedCount(userRepository.countByRoleNotAndStatus(UserRole.ADMIN, UserStatus.BANNED))
                 .build());
+    }
+
+    @GetMapping("/financial-stats")
+    public ResponseEntity<AdminFinancialStatsResponse> getFinancialStats(
+            @RequestParam String fromMonth,
+            @RequestParam String toMonth) {
+        return ResponseEntity.ok(billingService.adminFinancialStats(fromMonth, toMonth));
     }
 
     @GetMapping("/users")

@@ -45,7 +45,7 @@ function ExamTable({
               </th>
 
               <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Phân phối
+                Giao cho lớp / học sinh
               </th>
 
               <th className="px-5 py-4 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -70,7 +70,7 @@ function ExamTable({
             {exams.map((exam) => {
               const assignedTo = exam.assignedTo?.length
                 ? exam.assignedTo.join(', ')
-                : '—'
+                : 'Chưa giao'
 
               return (
                 <tr

@@ -5,6 +5,8 @@ export default function AdminUserFilters({
   onRoleFilterChange,
   statusFilter,
   onStatusFilterChange,
+  vipFilter,
+  onVipFilterChange,
 }) {
   return (
     <div className="admin-user-filters">
@@ -27,6 +29,11 @@ export default function AdminUserFilters({
         <option value="ACTIVE">Hoạt động</option>
         <option value="PENDING">Chờ duyệt</option>
         <option value="BANNED">Đã khóa</option>
+      </select>
+      <select aria-label="Lọc theo VIP" value={vipFilter} onChange={(event) => onVipFilterChange(event.target.value)}>
+        <option value="ALL">Tất cả VIP</option>
+        <option value="VIP">Đang có VIP</option>
+        <option value="NO_VIP">Chưa có VIP</option>
       </select>
     </div>
   )

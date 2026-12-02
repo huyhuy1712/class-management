@@ -13,6 +13,7 @@ export default function useAdminUserManagement() {
   const [keyword, setKeyword] = useState('')
   const [roleFilter, setRoleFilter] = useState('ALL')
   const [statusFilter, setStatusFilter] = useState('ALL')
+  const [vipFilter, setVipFilter] = useState('ALL')
   const [modalMode, setModalMode] = useState(null)
   const [selectedUser, setSelectedUser] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
@@ -164,8 +165,8 @@ export default function useAdminUserManagement() {
   })
 
   const filteredUsers = useMemo(
-    () => filterUsers(users, keyword, roleFilter, statusFilter),
-    [users, keyword, roleFilter, statusFilter],
+    () => filterUsers(users, keyword, roleFilter, statusFilter, vipFilter),
+    [users, keyword, roleFilter, statusFilter, vipFilter],
   )
   const studentCount = users.filter((user) => user.role === 'STUDENT').length
   const teacherCount = users.filter((user) => user.role === 'TEACHER').length
@@ -303,6 +304,8 @@ export default function useAdminUserManagement() {
     toast,
     users,
     setToast,
+    vipFilter,
+    setVipFilter,
   }
 }
 

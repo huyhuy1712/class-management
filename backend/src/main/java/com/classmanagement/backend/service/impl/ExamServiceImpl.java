@@ -217,9 +217,15 @@ public List<ExamListResponse> getMyExams(String username) {
             return List.of();
         }
         if (assignment.getAssignmentType() == ExamAssignmentType.ALL) {
-            return List.of("Tất cả");
+            return List.of("Tất cả lớp");
         }
-        return targetNamesByAssignmentId.getOrDefault(assignment.getId(), List.of());
+        String targetType = assignment.getAssignmentType() == ExamAssignmentType.CLASS
+                ? "Lớp: "
+                : "Học sinh: ";
+        return targetNamesByAssignmentId.getOrDefault(assignment.getId(), List.of())
+                .stream()
+                .map(name -> targetType + name)
+                .toList();
     }
 
     private ExamListResponse toResponse(

@@ -45,6 +45,7 @@ const TeacherHomeworkDetailPage = lazy(() => import('../pages/teacher/homework/T
 // =============================
 import StudentProfilePage from '../pages/student/StudentProfilePage'
 import MissionManagementPage from '../pages/admin/MissionManagementPage'
+import AdminFinancePage from '../pages/admin/financial/AdminFinancePage'
 import StudentHome from '../pages/student/StudentHome'
 import StudentAttendancePage from '../pages/student/StudentAttendancePage'
 import StudentHistoryPage from '../pages/student/StudentHistoryPage'
@@ -161,6 +162,7 @@ function AppRoutes() {
       >
         <Route index element={<AdminDashboard />} />
         <Route path="users" element={<UserManagementPage />} />
+        <Route path="finance" element={<AdminFinancePage />} />
         <Route path="subjects" element={<SubjectManagementPage />} />
         <Route path="history" element={<AdminHistoryPage />} />
         <Route path="missions" element={<MissionManagementPage />} />

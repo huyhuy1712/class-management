@@ -251,11 +251,6 @@ public class AiToolDispatcher {
             ));
 
             tools.add(buildToolSchema(
-                    "getTeacherTodaySchedule",
-                    "Lấy lịch dạy hoặc danh sách các tiết học trong ngày hôm nay của giáo viên kèm đường dẫn vào lớp.",
-                    Map.of()
-            ));
-            tools.add(buildToolSchema(
                     "getTeacherExams",
                     "Lấy TẤT CẢ các đề thi giáo viên đã tạo trong ngân hàng đề thi FrogH, bao gồm cả đề đang soạn (nháp/chưa giao) và đề đã xuất bản/đã giao, kèm trạng thái giao bài và đường dẫn chỉnh sửa/xem chi tiết đề thi (/teacher/exams/{examId}).",
                     Map.of()

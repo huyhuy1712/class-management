@@ -31,11 +31,23 @@ api.interceptors.response.use((response) => {
     }, 0)
   }
   return response
-}, (error) => {
+}, async (error) => {
   if (error.response?.status === 402 && typeof window !== 'undefined') {
+    let responseData = error.response.data
+    if (typeof Blob !== 'undefined' && responseData instanceof Blob) {
+      try {
+        responseData = JSON.parse(await responseData.text())
+      } catch {
+        responseData = null
+      }
+    }
+
+    const message = responseData?.message || responseData?.detail
+      || 'Bạn đã đạt giới hạn của gói miễn phí. Hãy nâng cấp VIP để tiếp tục.'
     window.dispatchEvent(new CustomEvent('free-tier-limit', {
       detail: {
-        message: error.response.data?.message || 'Bạn đã đạt giới hạn của gói miễn phí. Hãy nâng cấp VIP để tiếp tục.',
+        title: /cần gói VIP/i.test(message) ? 'Tính năng cần gói VIP' : 'Đã đạt giới hạn gói miễn phí',
+        message,
       },
     }))
   }

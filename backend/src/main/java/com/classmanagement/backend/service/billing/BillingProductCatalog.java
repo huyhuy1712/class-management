@@ -36,7 +36,7 @@ public class BillingProductCatalog {
             String description,
             int rewardPoints) {}
 
-    private static final int VND_PER_POINT = 5_000;
+    public static final int VND_PER_POINT = 5_000;
     private static final List<Product> PRODUCT_LIST = List.of(
                     points("points-20", "20 Point", 100_000, 20),
                     points("points-30", "30 Point", 150_000, 30),

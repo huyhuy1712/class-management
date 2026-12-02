@@ -54,6 +54,8 @@ export default function UserManagementPage() {
           onRoleFilterChange={management.setRoleFilter}
           statusFilter={management.statusFilter}
           onStatusFilterChange={management.setStatusFilter}
+          vipFilter={management.vipFilter}
+          onVipFilterChange={management.setVipFilter}
         />
 
         <AdminUserTable
