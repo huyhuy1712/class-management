@@ -160,3 +160,10 @@ https://pay.vnpaytest.vn/dev-registration
 ```Setup  Cloudflare
 winget install --id Cloudflare.cloudflared -e
 cloudflared tunnel --url http://localhost:8080
+
+```Tài khoản thanh toán test:
+NCB
+9704198526191432198
+NGUYEN VAN A
+07/15
+OTP: 123456
