@@ -34,7 +34,7 @@ public class TeacherEntitlementService {
 
     public void requireExamCapacity(Long teacherId, long currentExamCount) {
         if (!hasVip(teacherId) && currentExamCount >= FREE_EXAM_LIMIT) {
-            throw upgradeRequired("Bạn đã đạt giới hạn 5 đề kiểm tra của gói miễn phí. Hãy nâng cấp VIP để tiếp tục.");
+            throw upgradeRequired("Tài khoản miễn phí được lưu tối đa 5 đề. Hãy nâng cấp VIP để lưu thêm.");
         }
     }
 

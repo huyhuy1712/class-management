@@ -121,7 +121,7 @@ FRONTEND_URL=https://<frontend-host>
 
 Catalog do backend sở hữu; client chỉ gửi `productCode` và `requestId`, không gửi số tiền hoặc số point. Gói điểm: 50/500/1.000 point tương ứng 49.000/490.000/980.000 VND. Đổi VIP dùng quy đổi 1 point = 980 VND, làm tròn lên. Các gói VIP có tier Cá nhân/5 thiết bị/10 thiết bị và chu kỳ 1/3/12 tháng.
 
-Hạn mức miễn phí hiện tại: 1 lớp, 3 đề, tối đa 2 lượt thi mỗi học sinh mỗi assignment; export bảng điểm Excel trên 50 học sinh và import file cần VIP. Tạo lớp/đề và đổi point được xác thực từ danh tính đã đăng nhập ở backend.
+Hạn mức miễn phí hiện tại: tối đa 5 lớp, 5 đề và 5 bài tập; mỗi học sinh tối đa 10 lượt làm bài cho mỗi assignment. Export bảng điểm Excel trên 50 học sinh và import file cần VIP. Tạo lớp/đề và đổi point được xác thực từ danh tính đã đăng nhập ở backend.
 | 54 | POST | `/api/homework-assignments` | Tạo và giao bài tập bằng text/tệp/âm thanh cho lớp hoặc học sinh |
 | 55 | GET | `/api/homework-assignments` | Danh sách bài tập giáo viên hiện tại đã giao |
 | 56 | GET | `/api/homework-assignments/{assignmentId}` | Chi tiết bài tập của giáo viên |

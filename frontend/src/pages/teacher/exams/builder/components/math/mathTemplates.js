@@ -40,6 +40,7 @@ export const MATH_TEMPLATE_GROUPS = [
       { label: 'Dấu trừ', symbol: '−', latex: '-' },
       { label: 'Nhân', symbol: '×', latex: '\\times' },
       { label: 'Chia', symbol: '÷', latex: '\\div' },
+      { label: 'Khác', symbol: '≠', latex: '\\neq' },
     ],
   },
   {
@@ -105,7 +106,6 @@ export const MATH_TEMPLATE_GROUPS = [
       { label: 'Chia hết', symbol: '⋮', latex: '\\vdots' },
       { label: 'Tồn tại', symbol: '∃', latex: '\\exists' },
       { label: 'Với mọi', symbol: '∀', latex: '\\forall' },
-      { label: 'Khác', symbol: '≠', latex: '\\neq' },
       { label: 'Xấp xỉ', symbol: '≈', latex: '\\approx' },
       { label: 'Lớn hơn hoặc bằng', symbol: '≥', latex: '\\geq' },
       { label: 'Nhỏ hơn hoặc bằng', symbol: '≤', latex: '\\leq' },

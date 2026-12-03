@@ -3,6 +3,7 @@ package com.classmanagement.backend.service.billing;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -23,8 +24,10 @@ class TeacherEntitlementServiceTest {
         assertEquals(402, assertThrows(ResponseStatusException.class,
                 () -> entitlements.requireClassCapacity(5L, 5)).getStatusCode().value());
         assertDoesNotThrow(() -> entitlements.requireExamCapacity(5L, 4));
-        assertEquals(402, assertThrows(ResponseStatusException.class,
-                () -> entitlements.requireExamCapacity(5L, 5)).getStatusCode().value());
+        var examLimitError = assertThrows(ResponseStatusException.class,
+                () -> entitlements.requireExamCapacity(5L, 5));
+        assertEquals(402, examLimitError.getStatusCode().value());
+        assertTrue(examLimitError.getReason().contains("tối đa 5 đề"));
         assertDoesNotThrow(() -> entitlements.requireAttemptLimit(5L, 10));
         assertThrows(ResponseStatusException.class, () -> entitlements.requireAttemptLimit(5L, 0));
     }
