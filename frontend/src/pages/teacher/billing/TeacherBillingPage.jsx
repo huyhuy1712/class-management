@@ -101,12 +101,14 @@ function TeacherBillingPage() {
       if (context?.previousOverview) overview.setData(context.previousOverview)
       setActionError(error.response?.data?.message || 'Không thể nhận phần thưởng nhiệm vụ.')
     },
-    onSuccess: () => {
+    onSuccess: (claimedMission) => {
+      missionQuery.setData((missions = []) => missions.map((mission) => (
+        mission.code === claimedMission.code ? claimedMission : mission
+      )))
       setActionError('')
     },
     onSettled: () => {
       void Promise.all([
-        queryClient.invalidateQueries({ queryKey: missionQuery.queryKey, exact: true }),
         queryClient.invalidateQueries({ queryKey: overview.queryKey, exact: true }),
         queryClient.invalidateQueries({ queryKey: ['account', account, 'teacherActivity'] }),
       ])

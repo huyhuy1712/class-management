@@ -513,7 +513,7 @@ private List<AttendanceExportRow> createExportRows(
                         ? attendance.getStatus()
                         : AttendanceStatus.ABSENT;
 
-        String reason = attendance != null
+        String reason = attendance != null && status != AttendanceStatus.PRESENT
                         ? attendance.getNote()
                         : "";
 

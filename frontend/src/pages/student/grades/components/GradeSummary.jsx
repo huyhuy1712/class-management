@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock3,
-  Repeat2,
   Target,
   TrendingUp,
 } from 'lucide-react'
@@ -33,17 +32,6 @@ function getSummaryCards(stats) {
       Icon: ArrowDownRight,
       tone: 'text-rose-600 bg-rose-50',
       note: 'Theo bộ lọc đang chọn',
-    },
-    {
-      label: 'Mốt',
-      value: stats.gradedCount
-        ? stats.modes?.length
-          ? stats.modes.join(' · ')
-          : 'Không có'
-        : '—',
-      Icon: Repeat2,
-      tone: 'text-violet-700 bg-violet-50',
-      note: 'Điểm xuất hiện nhiều nhất',
     },
   ]
 }
@@ -76,7 +64,7 @@ export default function GradeSummary({ stats }) {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map(({ label, value, Icon, tone, note }) => (
           <section
             key={label}

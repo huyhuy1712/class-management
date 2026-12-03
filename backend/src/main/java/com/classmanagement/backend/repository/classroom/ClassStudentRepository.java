@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.classmanagement.backend.repository.projection.ClassroomSummaryProjection;
+import com.classmanagement.backend.repository.projection.StudentClassroomSummaryProjection;
 import com.classmanagement.backend.entity.ClassStudent;
 import com.classmanagement.backend.entity.compositeID.ClassStudentId;
 
@@ -51,6 +52,22 @@ public interface ClassStudentRepository
             order by cs.joinedAt desc, c.id desc
             """)
     List<ClassroomSummaryProjection> findClassSummariesByStudentId(
+            @Param("studentId") Long studentId);
+
+    @Query("""
+            select c.id as id, c.name as name, c.code as code,
+                   s.id as subjectId, s.name as subjectName,
+                   t.id as teacherId, t.fullName as teacherName, t.phone as teacherPhone,
+                   c.academicYear as academicYear, c.description as description,
+                   c.status as status, c.createdAt as createdAt, c.updatedAt as updatedAt
+            from ClassStudent cs
+            join cs.classroom c
+            left join c.subject s
+            left join c.teacher t
+            where cs.student.id = :studentId
+            order by cs.joinedAt desc, c.id desc
+            """)
+    List<StudentClassroomSummaryProjection> findStudentClassSummariesWithTeacherPhone(
             @Param("studentId") Long studentId);
 
     @Query("""

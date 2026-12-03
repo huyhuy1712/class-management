@@ -116,14 +116,16 @@ export function resourceOptions(resource, params) {
   }
   if (!readers[resource]) throw new Error(`Unknown query resource: ${resource}`)
   const classroomMembership = ['studentClasses', 'classStudents'].includes(resource)
-  const realtime = ['notifications', 'requests', 'lessons', 'studentExams', 'studentAssignment', 'classExams', 'teacherAssignmentAttempts', 'teacherHomeworks', 'teacherHomework', 'homeworkSubmissions', 'classHomeworks', 'studentHomeworks', 'studentHomework'].includes(resource)
+  const realtime = ['notifications', 'requests', 'lessons', 'attendances', 'studentExams', 'studentAssignment', 'classExams', 'teacherAssignmentAttempts', 'teacherHomeworks', 'teacherHomework', 'homeworkSubmissions', 'classHomeworks', 'studentHomeworks', 'studentHomework'].includes(resource)
   return {
     queryFn: readers[resource],
     staleTime: ['billing', 'billingMissions', 'billingInvoices'].includes(resource) ? 0 : ['adminFinancialStats', 'classFeedPosts'].includes(resource) ? 15_000 : classroomMembership ? 10_000 : realtime ? 15_000 : resource === 'subjects' ? 30 * 60_000 : 60_000,
     ...(['billing', 'billingMissions', 'billingInvoices', 'adminFinancialStats'].includes(resource) ? { refetchOnWindowFocus: true } : {}),
     ...(classroomMembership
       ? { refetchInterval: 10_000 }
-      : realtime || resource === 'adminFinancialStats' ? { refetchInterval: 60_000 } : ['billing', 'billingMissions'].includes(resource) ? { refetchInterval: 60_000 } : resource === 'billingOrder'
+      : resource === 'attendances'
+        ? { refetchInterval: 10_000, refetchIntervalInBackground: false }
+        : realtime || resource === 'adminFinancialStats' ? { refetchInterval: 60_000 } : ['billing', 'billingMissions'].includes(resource) ? { refetchInterval: 60_000 } : resource === 'billingOrder'
         ? { refetchInterval: (query) => ['PENDING', 'CREATING'].includes(query.state.data?.status) ? 10_000 : false }
         : {}),
   }

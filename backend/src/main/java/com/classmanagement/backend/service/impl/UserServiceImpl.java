@@ -56,8 +56,8 @@ public class UserServiceImpl implements UserService {
         if (student.getRole() != UserRole.STUDENT) {
             throw new IllegalStateException("Chỉ học sinh mới được xem các lớp đã tham gia");
         }
-        return classStudentRepository.findClassSummariesByStudentId(student.getId()).stream()
-                .map(ClassroomResponseMapper::fromSummary)
+        return classStudentRepository.findStudentClassSummariesWithTeacherPhone(student.getId()).stream()
+                .map(ClassroomResponseMapper::fromStudentSummary)
                 .toList();
     }
 

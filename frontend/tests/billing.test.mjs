@@ -62,3 +62,10 @@ test('billing status polls while pending and stops after settlement', () => {
   assert.equal(options.refetchInterval({ state: { data: { status: 'CREATING' } } }), 10000)
   assert.equal(options.refetchInterval({ state: { data: { status: 'PAID' } } }), false)
 })
+
+test('attendance queries refresh every 10 seconds only while the app is in use', () => {
+  const options = resourceOptions('attendances', ['21'])
+  assert.equal(options.staleTime, 15_000)
+  assert.equal(options.refetchInterval, 10_000)
+  assert.equal(options.refetchIntervalInBackground, false)
+})

@@ -4,6 +4,11 @@ import useResourceQuery from '../../../../query/useResourceQuery'
 
 const money = (amount) => new Intl.NumberFormat('vi-VN').format(amount)
 const dateLabel = (value) => value ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' }).format(new Date(value)) : '--'
+const dateTimeLabel = (value) => value ? new Intl.DateTimeFormat('vi-VN', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Ho_Chi_Minh',
+}).format(new Date(value)) : '--'
 
 const localDateInput = (value) => {
   if (!value) return ''
@@ -62,18 +67,18 @@ function PaidInvoicesModal({ open, onClose, invoices, isLoading }) {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><Check size={19} /></div>
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-                <label className="relative block">
+                <label className="relative block self-end">
                   <span className="sr-only">Tìm hóa đơn</span>
                   <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm mã hóa đơn, gói..." className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+                  <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm mã hóa đơn, gói..." className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
                 </label>
                 <label className="text-xs text-slate-500">
                   <span className="mb-1 block">Từ ngày</span>
-                  <input aria-label="Từ ngày" type="date" value={dateFrom} max={dateTo || undefined} onChange={(event) => setDateFrom(event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+                  <input aria-label="Từ ngày" type="date" value={dateFrom} max={dateTo || undefined} onChange={(event) => setDateFrom(event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
                 </label>
                 <label className="text-xs text-slate-500">
                   <span className="mb-1 block">Đến ngày</span>
-                  <input aria-label="Đến ngày" type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+                  <input aria-label="Đến ngày" type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
                 </label>
               </div>
             </div>
@@ -118,7 +123,7 @@ function PaidInvoicesModal({ open, onClose, invoices, isLoading }) {
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Số hóa đơn</p><p className="mt-1 font-bold text-slate-900">{detail.data.invoiceNumber}</p></div><span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><Check size={12} />{detail.data.status === 'ISSUED' ? 'Đã thanh toán' : detail.data.status}</span></div>
                       <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 text-sm sm:grid-cols-2">
-                        <p><span className="text-slate-500">Ngày thanh toán:</span> <strong className="text-slate-800">{dateLabel(detail.data.paidAt)}</strong></p>
+                        <p><span className="text-slate-500">Ngày thanh toán:</span> <strong className="text-slate-800">{dateTimeLabel(detail.data.paidAt)}</strong></p>
                         <p><span className="text-slate-500">Phương thức:</span> <strong className="text-slate-800">{detail.data.paymentMethod}</strong></p>
                         <p><span className="text-slate-500">Khách hàng:</span> <strong className="text-slate-800">{detail.data.customerFullName || detail.data.customerUsername}</strong></p>
                         <p><span className="text-slate-500">Email:</span> <strong className="break-all text-slate-800">{detail.data.customerEmail || '--'}</strong></p>

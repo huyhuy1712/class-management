@@ -323,7 +323,6 @@ public class StudentExamReadRepository {
             boolean includeCharts) {
         String aggregate =
                 GRADE_CTE
-                        + ", frequencies as (select score,count(*) n from scoped where score is not null group by score) "
                         + "select count(*) filter(where "
                         + GRADE_TABLE_FILTER
                         + "),avg(score),max(score),min(score),count(score),"
@@ -333,9 +332,7 @@ public class StudentExamReadRepository {
                         + "count(*) filter(where score<5),"
                         + "count(*) filter(where score>=5 and score<6.5),"
                         + "count(*) filter(where score>=6.5 and score<8),"
-                        + "count(*) filter(where score>=8),"
-                        + "(select array_agg(score order by score) from frequencies "
-                        + "where n=(select max(n) from frequencies) and n>1) from scoped";
+                        + "count(*) filter(where score>=8) from scoped";
         record Overview(
                 long count, StudentGradesResponse.Summary summary, List<Long> bands) {}
 
@@ -344,17 +341,6 @@ public class StudentExamReadRepository {
                         aggregate,
                         parameters,
                         (resultSet, rowNumber) -> {
-                            var array = resultSet.getArray(13);
-                            List<BigDecimal> modes =
-                                    array == null
-                                            ? List.of()
-                                            : Arrays.stream((Object[]) array.getArray())
-                                                    .map(value -> new BigDecimal(value.toString()))
-                                                    .toList();
-                            if (array != null) {
-                                array.free();
-                            }
-
                             long graded = resultSet.getLong(5);
                             long passed = resultSet.getLong(8);
                             BigDecimal rate =
@@ -371,7 +357,6 @@ public class StudentExamReadRepository {
                                             decimal(resultSet.getBigDecimal(2)),
                                             resultSet.getBigDecimal(3),
                                             resultSet.getBigDecimal(4),
-                                            modes,
                                             graded,
                                             resultSet.getLong(6),
                                             resultSet.getLong(7),

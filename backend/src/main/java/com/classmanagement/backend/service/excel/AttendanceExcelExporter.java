@@ -68,6 +68,12 @@ public class AttendanceExcelExporter {
                 2,
                 "Điểm danh",
                 headerStyle);
+
+        createCell(
+                header,
+                3,
+                "Lý do vắng/trễ",
+                headerStyle);
     }
 
     private void createDataRows(
@@ -114,6 +120,12 @@ public class AttendanceExcelExporter {
                             presentStyle,
                             absentStyle,
                             lateStyle));
+
+            createCell(
+                    row,
+                    3,
+                    data.getReason(),
+                    null);
         }
     }
 
@@ -185,7 +197,7 @@ public class AttendanceExcelExporter {
 
     private void autoSizeColumns(
             Sheet sheet) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             sheet.autoSizeColumn(i);
         }
     }

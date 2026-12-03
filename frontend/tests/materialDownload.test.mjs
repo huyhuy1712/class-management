@@ -2,14 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getMaterialDownloadName, getMaterialDownloadUrl, getMaterialPreviewUrl } from '../src/pages/teacher/materials/helpers/materialDownload.js'
 
-test('uses the material title and keeps the original file extension', () => {
-  assert.equal(getMaterialDownloadName('Bài tập tuần 1', 'test.xlsx'), 'Bài tập tuần 1.xlsx')
-  assert.equal(getMaterialDownloadName('Bài tập tuần 1.xlsx', 'test.xlsx'), 'Bài tập tuần 1.xlsx')
+test('preserves the original filename regardless of the material title', () => {
+  assert.equal(getMaterialDownloadName('Bài tập tuần 1', 'De-kiem-tra-cuoi-ky.xlsx'), 'De-kiem-tra-cuoi-ky.xlsx')
+  assert.equal(getMaterialDownloadName('Bài tập tuần 1.xlsx', 'test.xlsx'), 'test.xlsx')
 })
 
-test('sanitizes filename characters and uses a fallback for an empty title', () => {
-  assert.equal(getMaterialDownloadName('Bài: tập/tuần?', 'test.pdf'), 'Bài_ tập_tuần_.pdf')
-  assert.equal(getMaterialDownloadName('', 'test.pdf'), 'document.pdf')
+test('sanitizes the original filename and falls back to the title when missing', () => {
+  assert.equal(getMaterialDownloadName('Bài tập', 'Bài: tập/tuần?.pdf'), 'Bài_ tập_tuần_.pdf')
+  assert.equal(getMaterialDownloadName('Tên tài liệu', ''), 'Tên tài liệu')
+  assert.equal(getMaterialDownloadName('', ''), 'document')
 })
 
 test('sets the requested download name on a valid file URL', () => {

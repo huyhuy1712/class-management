@@ -1,16 +1,12 @@
 export function getMaterialDownloadName(title, fileName) {
-  const extension = /\.([^.]+)$/.exec(fileName ?? '')?.[1]
   const unsafeCharacters = '<>:"/\\|?*'
-  const safeTitle = Array.from(String(title ?? '').trim(), (character) =>
+  const sanitize = (value) => Array.from(String(value ?? '').trim(), (character) =>
     unsafeCharacters.includes(character) || character.charCodeAt(0) < 32 ? '_' : character,
   ).join('').replace(/[. ]+$/g, '')
-  const baseName = safeTitle || 'document'
+  const safeFileName = sanitize(fileName)
+  if (safeFileName) return safeFileName
 
-  if (!extension || baseName.toLowerCase().endsWith(`.${extension.toLowerCase()}`)) {
-    return baseName
-  }
-
-  return `${baseName}.${extension}`
+  return sanitize(title) || 'document'
 }
 
 export function getMaterialDownloadUrl(fileUrl, fileName, baseUrl = globalThis.location?.origin) {

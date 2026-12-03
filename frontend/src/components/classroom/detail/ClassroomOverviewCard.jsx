@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, ChevronLeft, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, ChevronLeft, Phone, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 export default function ClassroomOverviewCard({
@@ -52,6 +52,12 @@ export default function ClassroomOverviewCard({
                   {classroom?.code || '---'}
                   {classroom?.subjectName && ` · ${classroom.subjectName}`}
                 </p>
+                {classroom?.teacherPhone && (
+                  <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-white/90">
+                    <Phone size={15} />
+                    SĐT giáo viên: {classroom.teacherPhone}
+                  </p>
+                )}
               </div>
             </div>
 

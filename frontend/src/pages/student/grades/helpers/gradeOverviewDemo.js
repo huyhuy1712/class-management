@@ -12,13 +12,9 @@ export const demoGradeAttempts = [...scores, null, null].map((score, index) => (
 export function summarizeGradeAttempts(items) {
   const graded = items.filter((item) => item.status === 'GRADED' && item.score != null)
   const values = graded.map((item) => Number((item.score / item.maxScore * 10).toFixed(2)))
-  const frequencies = new Map()
-  values.forEach((score) => frequencies.set(score, (frequencies.get(score) ?? 0) + 1))
-  const maxFrequency = Math.max(0, ...frequencies.values())
   return {
     graded, values, average: values.length ? values.reduce((sum, score) => sum + score, 0) / values.length : null,
     lowest: values.length ? Math.min(...values) : null, highest: values.length ? Math.max(...values) : null,
-    modes: maxFrequency > 1 ? [...frequencies].filter(([, count]) => count === maxFrequency).map(([score]) => score).sort((a, b) => a - b) : [],
     passed: values.filter((score) => score >= 5).length,
     pending: items.filter((item) => item.status === 'SUBMITTED').length,
     bands: [values.filter((score) => score < 5).length, values.filter((score) => score >= 5 && score < 6.5).length,

@@ -20,6 +20,7 @@ public class ClassroomResponse {
 
     private Long teacherId;
     private String teacherName;
+    private String teacherPhone;
 
     private String academicYear;
     private String description;

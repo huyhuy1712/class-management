@@ -5,7 +5,7 @@ import com.classmanagement.backend.entity.enums.UserRole;
 import com.classmanagement.backend.entity.enums.ClassroomStatus;
 import com.classmanagement.backend.repository.UserRepository;
 import com.classmanagement.backend.repository.classroom.ClassStudentRepository;
-import com.classmanagement.backend.repository.projection.ClassroomSummaryProjection;
+import com.classmanagement.backend.repository.projection.StudentClassroomSummaryProjection;
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Proxy;
 import java.util.*;
@@ -22,8 +22,9 @@ class UserStudentClassesTest {
         assertEquals(1, classes.size());
         assertEquals("Toán", classes.getFirst().getSubjectName());
         assertEquals("Teacher", classes.getFirst().getTeacherName());
+        assertEquals("0901234567", classes.getFirst().getTeacherPhone());
         assertEquals(ClassroomStatus.ARCHIVED, classes.getFirst().getStatus());
-        assertEquals(List.of("findByUsername", "findClassSummariesByStudentId"), calls);
+        assertEquals(List.of("findByUsername", "findStudentClassSummariesWithTeacherPhone"), calls);
     }
     @Test void rejectsTeacherBeforeQueryingClasses() {
         role = UserRole.TEACHER;
@@ -55,16 +56,16 @@ class UserStudentClassesTest {
                 assertEquals("student", args[0]);
                 return missing ? Optional.empty() : Optional.of(User.builder().id(12L).role(role).build());
             }
-            if (method.getName().equals("findClassSummariesByStudentId")) {
+            if (method.getName().equals("findStudentClassSummariesWithTeacherPhone")) {
                 assertEquals(12L, args[0]);
                 return java.util.stream.LongStream.rangeClosed(1, classCount).mapToObj(this::projection).toList();
             }
             throw new AssertionError(method.getName());
         }));
     }
-    private ClassroomSummaryProjection projection(long id) {
-        return (ClassroomSummaryProjection) Proxy.newProxyInstance(getClass().getClassLoader(),
-                new Class<?>[]{ClassroomSummaryProjection.class}, (proxy, method, args) -> switch (method.getName()) {
+    private StudentClassroomSummaryProjection projection(long id) {
+        return (StudentClassroomSummaryProjection) Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[]{StudentClassroomSummaryProjection.class}, (proxy, method, args) -> switch (method.getName()) {
                     case "getId" -> id;
                     case "getName" -> "Lớp Toán";
                     case "getCode" -> "MATH-12";
@@ -72,6 +73,7 @@ class UserStudentClassesTest {
                     case "getSubjectName" -> "Toán";
                     case "getTeacherId" -> 11L;
                     case "getTeacherName" -> "Teacher";
+                    case "getTeacherPhone" -> "0901234567";
                     case "getAcademicYear" -> "2026-2027";
                     case "getStatus" -> ClassroomStatus.ARCHIVED;
                     default -> null;
