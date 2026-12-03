@@ -26,7 +26,7 @@ class AdminUserApprovalTest {
         User pendingUser = user(UserStatus.PENDING);
         when(users.findById(42L)).thenReturn(Optional.of(pendingUser));
         when(users.save(pendingUser)).thenReturn(pendingUser);
-        AdminUserService service = new AdminUserService(users, null, null, null, null);
+        AdminUserService service = new AdminUserService(users, null, null, null, null, null);
 
         var response = service.approveUser(42L);
 
@@ -40,7 +40,7 @@ class AdminUserApprovalTest {
     void doesNotApproveAccountThatIsNotPending() {
         UserRepository users = mock(UserRepository.class);
         when(users.findById(42L)).thenReturn(Optional.of(user(UserStatus.BANNED)));
-        AdminUserService service = new AdminUserService(users, null, null, null, null);
+        AdminUserService service = new AdminUserService(users, null, null, null, null, null);
 
         assertThrows(IllegalStateException.class, () -> service.approveUser(42L));
 
@@ -53,7 +53,7 @@ class AdminUserApprovalTest {
         User activeUser = user(UserStatus.ACTIVE);
         when(users.findById(42L)).thenReturn(Optional.of(activeUser));
         when(users.save(activeUser)).thenReturn(activeUser);
-        AdminUserService service = new AdminUserService(users, null, null, null, null);
+        AdminUserService service = new AdminUserService(users, null, null, null, null, null);
 
         var blocked = service.setBlocked(42L, true);
         assertEquals(UserStatus.BANNED, blocked.getStatus());
@@ -72,7 +72,7 @@ class AdminUserApprovalTest {
         when(users.findById(42L)).thenReturn(Optional.of(user(UserStatus.ACTIVE)));
         when(subscriptions.findLockedByTeacherAndTier(42L, "TEN_DEVICES"))
                 .thenReturn(Optional.of(subscription));
-        AdminUserService service = new AdminUserService(users, null, null, null, subscriptions);
+        AdminUserService service = new AdminUserService(users, null, null, null, subscriptions, null);
 
         service.grantVip(42L, new AdminVipRequest("TEN_DEVICES", null, true));
 
@@ -80,6 +80,23 @@ class AdminUserApprovalTest {
         assertEquals(TeacherVipSubscription.PERMANENT_EXPIRY, subscription.getExpiresAt());
         verify(subscriptions).deleteAllByTeacherIdAndVipTierNot(42L, "TEN_DEVICES");
         verify(subscriptions).save(subscription);
+    }
+
+    @Test
+    void queuesOwnedStorageObjectsBeforeDeletingTeacherAccount() {
+        UserRepository users = mock(UserRepository.class);
+        MaterialService materials = mock(MaterialService.class);
+        StorageObjectCleanupService storageCleanup = mock(StorageObjectCleanupService.class);
+        User teacher = user(UserStatus.ACTIVE);
+        when(users.findById(42L)).thenReturn(Optional.of(teacher));
+        AdminUserService service = new AdminUserService(users, null, null, materials, null, storageCleanup);
+
+        service.deleteUser(42L);
+
+        verify(storageCleanup).enqueueUserFiles(teacher);
+        verify(materials).cleanupTeacherDocuments(42L);
+        verify(users).delete(teacher);
+        verify(users).flush();
     }
 
     private static User user(UserStatus status) {

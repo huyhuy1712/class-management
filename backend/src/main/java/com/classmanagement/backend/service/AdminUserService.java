@@ -35,6 +35,7 @@ public class AdminUserService {
     private final StorageService storageService;
     private final MaterialService materialService;
     private final TeacherVipSubscriptionRepository vipSubscriptions;
+    private final StorageObjectCleanupService storageObjectCleanup;
 
     @Transactional(readOnly = true)
     public List<UserResponse> getUsers(UserRole role) {
@@ -152,6 +153,7 @@ public class AdminUserService {
     @Transactional
     public void deleteUser(Long userId) {
         User user = findUser(userId);
+        storageObjectCleanup.enqueueUserFiles(user);
         if (user.getRole() == UserRole.STUDENT) {
             materialService.cleanupStudentAssignments(userId);
         } else if (user.getRole() == UserRole.TEACHER) {
