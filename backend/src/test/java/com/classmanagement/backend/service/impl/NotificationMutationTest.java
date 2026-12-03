@@ -19,6 +19,11 @@ class NotificationMutationTest {
         assertEquals(List.of("deleteOwnedNotification"), calls);
         assertArrayEquals(new Object[]{15L, "student"}, arguments);
     }
+    @Test void deletesAllNotificationsWithOneOwnerScopedStatement() {
+        service().deleteMyNotifications("teacher");
+        assertEquals(List.of("deleteOwnedNotifications"), calls);
+        assertArrayEquals(new Object[]{"teacher"}, arguments);
+    }
     @Test void updatesBothReadStatusesWithOneStatementEach() {
         var service = service();
         service.updateMyNotificationReadStatus(15L, "student", true);

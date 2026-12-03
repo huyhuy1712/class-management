@@ -85,6 +85,7 @@ Các API `/api/auth/password-reset/**` là public để phục vụ luồng khô
 | 46 | GET | `/api/users/me/classes` | Lấy các lớp học sinh hiện tại đã tham gia |
 | 47 | GET | `/api/notifications` | Lấy toàn bộ thông báo của người dùng hiện tại |
 | 48 | DELETE | `/api/notifications/{notificationId}` | Xóa thông báo của người dùng hiện tại |
+| 48a | DELETE | `/api/notifications` | Xóa toàn bộ thông báo của người dùng hiện tại |
 | 49 | PATCH | `/api/notifications/{notificationId}/read` | Đổi trạng thái đã đọc/chưa đọc |
 | 50 | GET | `/api/users/me/exams` | Danh sách assignment của học sinh đăng nhập |
 | 51 | GET | `/api/exam-assignments/{assignmentId}` | Thông tin assignment trước khi thi |
@@ -2953,6 +2954,14 @@ curl -X DELETE http://localhost:8080/api/notifications/15 --cookie "access_token
 ```
 
 Thành công: `204 No Content`, không có response body. Sau đó GET không còn thông báo đó. Xóa lại ID đã xóa: `404 Not Found`.
+
+### 48a. DELETE `/api/notifications` | Xóa toàn bộ thông báo
+
+Chỉ xóa các thông báo thuộc tài khoản đang đăng nhập; không xóa yêu cầu tham gia lớp hoặc dữ liệu tham chiếu. Không cần request body. Thành công trả `204 No Content`.
+
+```bash
+curl -X DELETE http://localhost:8080/api/notifications --cookie "access_token=<token>"
+```
 
 ### 49. PATCH `/api/notifications/{notificationId}/read` | Đổi is_read
 

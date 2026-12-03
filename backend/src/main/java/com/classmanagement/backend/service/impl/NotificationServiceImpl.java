@@ -30,6 +30,12 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
+    public void deleteMyNotifications(String username) {
+        notificationRepository.deleteOwnedNotifications(username);
+    }
+
+    @Override
+    @Transactional
     public void updateMyNotificationReadStatus(Long notificationId, String username, boolean read) {
         validateNotificationId(notificationId);
         requireOwnedNotification(notificationRepository.updateOwnedReadStatus(notificationId, username, read));

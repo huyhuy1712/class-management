@@ -29,6 +29,13 @@ public interface NotificationRepository
 
     @Modifying
     @Query("""
+            delete from Notification n
+            where n.user.id in (select u.id from User u where u.username = :username)
+            """)
+    int deleteOwnedNotifications(@Param("username") String username);
+
+    @Modifying
+    @Query("""
             update Notification n set n.read = :read where n.id = :id
             and n.user.id in (select u.id from User u where u.username = :username)
             """)

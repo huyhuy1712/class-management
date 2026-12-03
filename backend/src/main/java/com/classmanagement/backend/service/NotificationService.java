@@ -6,6 +6,7 @@ import java.util.List;
 public interface NotificationService {
     List<NotificationResponse> getMyNotifications(String username);
     void deleteMyNotification(Long notificationId, String username);
+    void deleteMyNotifications(String username);
     void updateMyNotificationReadStatus(Long notificationId, String username, boolean read);
 
 

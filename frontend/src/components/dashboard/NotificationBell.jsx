@@ -35,6 +35,7 @@ function NotificationBell() {
   
   const rejectingId = rejectMutation.isPending ? rejectMutation.variables : null
   const [actionError, setActionError] = useState('')
+  const [clearingNotifications, setClearingNotifications] = useState(false)
 
   const approvingId = approveMutation.isPending ? approveMutation.variables : null
   const markNotificationRead = async (notification) => {
@@ -53,6 +54,19 @@ function NotificationBell() {
       setNotifications((current) => current.filter((item) => item.id !== notificationId))
     } catch (notificationError) {
       setActionError(notificationError.response?.data?.message || 'Không thể xóa thông báo.')
+    }
+  }
+  const deleteAllNotifications = async () => {
+    if (clearingNotifications || notifications.length === 0) return
+    setClearingNotifications(true)
+    setActionError('')
+    try {
+      await notificationService.deleteAllNotifications()
+      setNotifications([])
+    } catch (notificationError) {
+      setActionError(notificationError.response?.data?.message || 'Không thể xóa toàn bộ thông báo.')
+    } finally {
+      setClearingNotifications(false)
     }
   }
 
@@ -229,7 +243,7 @@ const handleApprove = async (request) => {
 
             {/* TABS */}
             <div className="border-b border-slate-100 px-6">
-              <div className="flex gap-6">
+              <div className="flex items-center justify-between gap-4">
                 <button
                   type="button"
                   className="relative py-4 text-sm font-semibold text-green-700"
@@ -243,6 +257,14 @@ const handleApprove = async (request) => {
                   )}
 
                   <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-green-600" />
+                </button>
+                <button
+                  type="button"
+                  disabled={clearingNotifications || notifications.length === 0}
+                  onClick={deleteAllNotifications}
+                  className="shrink-0 py-2 text-sm text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {clearingNotifications ? 'Đang xóa...' : 'Xóa toàn bộ'}
                 </button>
               </div>
             </div>

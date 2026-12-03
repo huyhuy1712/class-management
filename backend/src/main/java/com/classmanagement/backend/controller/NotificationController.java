@@ -22,6 +22,12 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getMyNotifications(authentication.getName()));
     }
 
+    @DeleteMapping
+    public ResponseEntity<Void> deleteMyNotifications(Authentication authentication) {
+        notificationService.deleteMyNotifications(authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{notificationId}")
     public ResponseEntity<Void> deleteMyNotification(@PathVariable Long notificationId,
                                                     Authentication authentication) {

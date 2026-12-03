@@ -12,7 +12,7 @@ import ClassAnnouncementsFeed from '../../../../components/classroom/announcemen
 const tabs = [
   { id: 'students', label: 'Học sinh', Icon: Users },
   { id: 'attendance', label: 'Điểm danh', Icon: ClipboardCheck },
-  { id: 'grades', label: 'Bài kiểm tra', Icon: FileText },
+  { id: 'grades', label: 'Đề thi', Icon: FileText },
   { id: 'homework', label: 'Bài tập', Icon: ClipboardList },
   { id: 'materials', label: 'Tài liệu', Icon: BookOpen },
   { id: 'announcements', label: 'Bảng tin', Icon: Bell },

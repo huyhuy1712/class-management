@@ -5,6 +5,9 @@ const notificationService = {
   deleteNotification: async (notificationId, options = {}) => {
     await api.delete(`/notifications/${notificationId}`, options)
   },
+  deleteAllNotifications: async (options = {}) => {
+    await api.delete('/notifications', options)
+  },
   updateReadStatus: async (notificationId, read) => {
     await api.patch(`/notifications/${notificationId}/read`, { read })
   },

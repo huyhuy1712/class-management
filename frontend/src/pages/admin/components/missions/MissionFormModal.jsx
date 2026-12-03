@@ -116,7 +116,7 @@ export default function MissionFormModal({
               </div>
 
               <div className="admin-form-field">
-                <label htmlFor="mission-target">Mục tiêu</label>
+                <label htmlFor="mission-target">Số lượng yêu cầu</label>
                 <input
                   id="mission-target"
                   name="targetValue"

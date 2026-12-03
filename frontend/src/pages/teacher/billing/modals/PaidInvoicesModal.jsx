@@ -39,7 +39,7 @@ function PaidInvoicesModal({ open, onClose, invoices, isLoading }) {
   return <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/55 p-2 backdrop-blur-sm sm:p-4" role="presentation" onMouseDown={(event) => {
     if (event.target === event.currentTarget) onClose()
   }}>
-    <section className="flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-slate-50 shadow-2xl ring-1 ring-white/70 sm:max-h-[calc(100dvh-2rem)]" role="dialog" aria-modal="true" aria-labelledby="paid-invoices-title">
+    <section className="flex h-[90dvh] max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-slate-50 shadow-2xl ring-1 ring-white/70 sm:h-[88dvh] sm:max-h-[calc(100dvh-2rem)]" role="dialog" aria-modal="true" aria-labelledby="paid-invoices-title">
       <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 px-6 py-6 text-white sm:px-7">
         <div className="absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10" />
         <div className="absolute -bottom-20 right-20 h-48 w-48 rounded-full bg-teal-300/10" />

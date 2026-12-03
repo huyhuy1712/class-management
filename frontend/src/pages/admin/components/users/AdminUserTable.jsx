@@ -111,6 +111,19 @@ export default function AdminUserTable({
                       <span>{vipPending ? <FrogLoading compact label="" /> : 'VIP'}</span>
                     </button>
                   )}
+                  {user.status === 'ACTIVE' && (
+                    <button
+                      type="button"
+                      className="admin-icon-btn impersonate"
+                      title="Đăng nhập với tư cách người dùng"
+                      aria-label={`Impersonate ${user.name}`}
+                      disabled={impersonationPending}
+                      onClick={() => onImpersonate(user)}
+                    >
+                      <LogIn size={17} strokeWidth={2} />
+                      <span>Đăng nhập</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={`admin-icon-btn ${user.status === 'BANNED' ? 'unblock' : 'block'}`}
@@ -130,19 +143,6 @@ export default function AdminUserTable({
                           : 'Khóa'}
                     </span>
                   </button>
-                  {user.status === 'ACTIVE' && (
-                    <button
-                      type="button"
-                      className="admin-icon-btn impersonate"
-                      title="Đăng nhập với tư cách người dùng"
-                      aria-label={`Impersonate ${user.name}`}
-                      disabled={impersonationPending}
-                      onClick={() => onImpersonate(user)}
-                    >
-                      <LogIn size={17} strokeWidth={2} />
-                      <span>Đăng nhập</span>
-                    </button>
-                  )}
                   <button
                     type="button"
                     className="admin-icon-btn edit"
